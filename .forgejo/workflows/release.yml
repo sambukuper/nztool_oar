@@ -19,8 +19,8 @@ jobs:
       - name: Install clang (needed by cargo-xwin for ring)
         run: |
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends clang lld
-          which clang-cl lld-link
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends clang lld llvm
+          which clang-cl lld-link llvm-ar
 
       - name: Install Rust + cargo-xwin
         run: |
