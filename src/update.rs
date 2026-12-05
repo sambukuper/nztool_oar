@@ -277,7 +277,8 @@ fn parse_latest_release(channel: &str, body: &str) -> Option<ParsedRelease> {
             })
         }
         _ => {
-            // Codeberg / Forgejo: array of releases.
+            // Codeberg / Forgejo / GitHub: array of releases with the same
+            // asset shape (`assets[].browser_download_url`).
             let first = value.as_array()?.first()?;
             let tag = first.get("tag_name")?.as_str()?.to_string();
             let body = first
@@ -355,7 +356,7 @@ fn auto_priority(mirror: Mirror) -> usize {
 }
 
 /// Pick the candidate with the newest usable version, preferring the
-/// deterministic tie-break order when both mirrors report the same version.
+/// deterministic tie-break order when mirrors report the same version.
 fn select_auto_candidate(current: &str, candidates: &[AutoCandidate]) -> Option<usize> {
     let mut best: Option<usize> = None;
 
@@ -449,11 +450,14 @@ fn check_for_updates_single(state: &Arc<Mutex<UpdateState>>, mirror: Mirror) {
 /// Auto mode: query every auto mirror, then install from the newest one.
 fn check_for_updates_auto(state: &Arc<Mutex<UpdateState>>) {
     let current_version = env!("CARGO_PKG_VERSION");
+    let mirror_names = Mirror::AUTO_MIRRORS
+        .iter()
+        .map(|mirror| mirror.label())
+        .collect::<Vec<_>>()
+        .join(", ");
     info!(
-        "Auto update: checking {} and {} for releases newer than v{}",
-        Mirror::GitLab.label(),
-        Mirror::Codeberg.label(),
-        current_version
+        "Auto update: checking {} for releases newer than v{}",
+        mirror_names, current_version
     );
 
     let mut handles = Vec::new();
@@ -536,7 +540,8 @@ fn check_for_updates_auto(state: &Arc<Mutex<UpdateState>>) {
         format!("it is the only working mirror ({versions})")
     } else if all_equal {
         format!(
-            "both mirrors offer v{}; chose {} as the deterministic tie-break",
+            "all {} mirrors offer v{}; chose {} as the deterministic tie-break",
+            candidates.len(),
             best_version,
             selected_mirror.label()
         )
@@ -848,6 +853,45 @@ mod tests {
     }
 
     #[test]
+    fn auto_picks_github_when_it_is_newest() {
+        let candidates = vec![
+            candidate(Mirror::GitLab, "v26.11.0"),
+            candidate(Mirror::Codeberg, "v26.11.0"),
+            candidate(Mirror::GitHub, "v26.12.0"),
+        ];
+        let idx = select_auto_candidate("26.11.0", &candidates).unwrap();
+        assert_eq!(candidates[idx].mirror, Mirror::GitHub);
+    }
+
+    #[test]
+    fn auto_tie_prefers_gitlab_over_github() {
+        let candidates = vec![
+            candidate(Mirror::GitHub, "v26.12.0"),
+            candidate(Mirror::Codeberg, "v26.12.0"),
+            candidate(Mirror::GitLab, "v26.12.0"),
+        ];
+        let idx = select_auto_candidate("26.11.0", &candidates).unwrap();
+        assert_eq!(candidates[idx].mirror, Mirror::GitLab);
+    }
+
+    #[test]
+    fn auto_tie_prefers_codeberg_over_github() {
+        let candidates = vec![
+            candidate(Mirror::GitHub, "v26.12.0"),
+            candidate(Mirror::Codeberg, "v26.12.0"),
+        ];
+        let idx = select_auto_candidate("26.11.0", &candidates).unwrap();
+        assert_eq!(candidates[idx].mirror, Mirror::Codeberg);
+    }
+
+    #[test]
+    fn auto_falls_back_to_the_only_working_github_mirror() {
+        let candidates = vec![candidate(Mirror::GitHub, "v26.12.0")];
+        let idx = select_auto_candidate("26.11.0", &candidates).unwrap();
+        assert_eq!(candidates[idx].mirror, Mirror::GitHub);
+    }
+
+    #[test]
     fn auto_falls_back_to_the_only_working_mirror() {
         let candidates = vec![candidate(Mirror::Codeberg, "v26.12.0")];
         let idx = select_auto_candidate("26.11.0", &candidates).unwrap();
@@ -883,6 +927,25 @@ mod tests {
         let r = parse_latest_release("codeberg", j).unwrap();
         assert_eq!(r.tag_name, "v3.6.0");
         assert_eq!(r.html_url.as_deref(), Some("https://example/r"));
+    }
+
+    #[test]
+    fn parses_github_list() {
+        let j = r#"[{"tag_name":"v26.12.0","body":"notes","html_url":"https://github.com/sambukuper/nztool_oar/releases/tag/v26.12.0","assets":[{"name":"nztool_oar.exe","browser_download_url":"https://github.com/sambukuper/nztool_oar/releases/download/v26.12.0/nztool_oar.exe"},{"name":"nztool_oar.exe.sha256","browser_download_url":"https://github.com/sambukuper/nztool_oar/releases/download/v26.12.0/nztool_oar.exe.sha256"}]}]"#;
+        let r = parse_latest_release("github", j).unwrap();
+        assert_eq!(r.tag_name, "v26.12.0");
+        assert_eq!(
+            r.html_url.as_deref(),
+            Some("https://github.com/sambukuper/nztool_oar/releases/tag/v26.12.0")
+        );
+        assert_eq!(
+            r.download_url.as_deref(),
+            Some("https://github.com/sambukuper/nztool_oar/releases/download/v26.12.0/nztool_oar.exe")
+        );
+        assert_eq!(
+            r.sha256_url.as_deref(),
+            Some("https://github.com/sambukuper/nztool_oar/releases/download/v26.12.0/nztool_oar.exe.sha256")
+        );
     }
 
     #[test]

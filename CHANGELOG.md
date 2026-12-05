@@ -2,6 +2,14 @@
 
 All notable changes to nztool_oar are documented here.
 
+## v26.12.0
+
+### Added
+
+- Updates: GitHub (`sambukuper/nztool_oar`) is now a third update mirror, alongside GitLab and Codeberg. It can be picked manually in Settings (Mirror: GitHub), and Auto mode now checks all three mirrors and installs from the one with the newest release, with GitLab still winning ties, then Codeberg, then GitHub.
+
+---
+
 ## v26.11.2
 
 ### Added

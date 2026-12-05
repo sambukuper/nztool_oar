@@ -17,19 +17,21 @@ pub enum Mirror {
     Auto,
     GitLab,
     Codeberg,
+    GitHub,
 }
 
 impl Mirror {
-    pub const ALL: [Mirror; 3] = [Mirror::Auto, Mirror::GitLab, Mirror::Codeberg];
+    pub const ALL: [Mirror; 4] = [Mirror::Auto, Mirror::GitLab, Mirror::Codeberg, Mirror::GitHub];
 
     /// Mirrors polled by Mirror::Auto, in tie-break order.
-    pub const AUTO_MIRRORS: [Mirror; 2] = [Mirror::GitLab, Mirror::Codeberg];
+    pub const AUTO_MIRRORS: [Mirror; 3] = [Mirror::GitLab, Mirror::Codeberg, Mirror::GitHub];
 
     pub const fn id(&self) -> &'static str {
         match self {
             Mirror::Auto => "auto",
             Mirror::GitLab => "gitlab",
             Mirror::Codeberg => "codeberg",
+            Mirror::GitHub => "github",
         }
     }
 
@@ -38,6 +40,7 @@ impl Mirror {
             Mirror::Auto => "Auto",
             Mirror::GitLab => "GitLab",
             Mirror::Codeberg => "Codeberg",
+            Mirror::GitHub => "GitHub",
         }
     }
 
@@ -47,6 +50,7 @@ impl Mirror {
             // canonical fallback for static links.
             Mirror::Auto | Mirror::GitLab => "https://gitlab.com/n3vzery",
             Mirror::Codeberg => "https://codeberg.org/nevzery",
+            Mirror::GitHub => "https://github.com/sambukuper",
         }
     }
 
@@ -54,6 +58,7 @@ impl Mirror {
         match self {
             Mirror::Auto | Mirror::GitLab => "https://gitlab.com/n3vzery/nztool_oar",
             Mirror::Codeberg => "https://codeberg.org/nevzery/nztool_oar",
+            Mirror::GitHub => "https://github.com/sambukuper/nztool_oar",
         }
     }
 
@@ -61,6 +66,7 @@ impl Mirror {
         match self {
             Mirror::Auto | Mirror::GitLab => "https://gitlab.com/n3vzery/nztool_oar/-/releases",
             Mirror::Codeberg => "https://codeberg.org/nevzery/nztool_oar/releases",
+            Mirror::GitHub => "https://github.com/sambukuper/nztool_oar/releases",
         }
     }
 
@@ -72,6 +78,9 @@ impl Mirror {
             Mirror::Codeberg => {
                 "https://codeberg.org/api/v1/repos/nevzery/nztool_oar/releases?limit=1"
             }
+            Mirror::GitHub => {
+                "https://api.github.com/repos/sambukuper/nztool_oar/releases?per_page=1"
+            }
         }
     }
 
@@ -82,6 +91,9 @@ impl Mirror {
             }
             Mirror::Codeberg => {
                 format!("https://codeberg.org/nevzery/nztool_oar/releases/tag/{tag}")
+            }
+            Mirror::GitHub => {
+                format!("https://github.com/sambukuper/nztool_oar/releases/tag/{tag}")
             }
         }
     }
@@ -100,6 +112,7 @@ pub fn set_current_mirror(m: Mirror) {
         Mirror::Auto => 0,
         Mirror::GitLab => 1,
         Mirror::Codeberg => 2,
+        Mirror::GitHub => 3,
     };
     CURRENT_MIRROR.store(val, Ordering::SeqCst);
 }
@@ -108,6 +121,7 @@ pub fn current_mirror() -> Mirror {
     match CURRENT_MIRROR.load(Ordering::SeqCst) {
         1 => Mirror::GitLab,
         2 => Mirror::Codeberg,
+        3 => Mirror::GitHub,
         _ => Mirror::Auto,
     }
 }
@@ -145,10 +159,19 @@ mod tests {
     use super::Mirror;
 
     #[test]
-    fn available_mirrors_are_auto_gitlab_codeberg() {
+    fn available_mirrors_are_auto_gitlab_codeberg_github() {
         assert_eq!(
             Mirror::ALL,
-            [Mirror::Auto, Mirror::GitLab, Mirror::Codeberg]
+            [
+                Mirror::Auto,
+                Mirror::GitLab,
+                Mirror::Codeberg,
+                Mirror::GitHub
+            ]
+        );
+        assert_eq!(
+            Mirror::AUTO_MIRRORS,
+            [Mirror::GitLab, Mirror::Codeberg, Mirror::GitHub]
         );
     }
 }

@@ -12,7 +12,7 @@ Current version: [![Latest release](https://gitlab.com/n3vzery/nztool_oar/-/badg
 
 ## Download and run
 
-Download `nztool_oar.exe` from [Releases](https://gitlab.com/n3vzery/nztool_oar/-/releases) (GitLab or Codeberg, same file on both). No installer, no admin rights, just run it.
+Download `nztool_oar.exe` from [Releases](https://gitlab.com/n3vzery/nztool_oar/-/releases) (GitLab, Codeberg or GitHub, same file on all three). No installer, no admin rights, just run it.
 
 Start the game, start the tool, click **bind** next to a macro, press a key, turn the toggle on. Macros only fire while the game window is focused, so nothing leaks into Discord or your browser.
 
@@ -32,7 +32,7 @@ Configs are saved as presets in `%APPDATA%\nzconfig\presets\`. You can also shar
 ## Other stuff
 
 - 39 color themes plus a custom one, background image or GIF if you want it pretty. **From Background** builds a readable theme from the wallpaper itself: it takes the dominant colors of the picture and keeps the contrast intact.
-- Updates: the **CHECK UPDATES** button looks at GitLab and Codeberg and takes the newer version (Auto mode). You can also pin one mirror in Settings.
+- Updates: the **CHECK UPDATES** button looks at GitLab, Codeberg and GitHub and takes the newer version (Auto mode). You can also pin one mirror in Settings.
 - Config: `%APPDATA%\nzconfig\config.json`, log: `%APPDATA%\nzconfig\nztool.log`. If something breaks, the log is the first place to look.
 
 ## Building from source
