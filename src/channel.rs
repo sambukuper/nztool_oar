@@ -21,7 +21,12 @@ pub enum Mirror {
 }
 
 impl Mirror {
-    pub const ALL: [Mirror; 4] = [Mirror::Auto, Mirror::GitLab, Mirror::Codeberg, Mirror::GitHub];
+    pub const ALL: [Mirror; 4] = [
+        Mirror::Auto,
+        Mirror::GitLab,
+        Mirror::Codeberg,
+        Mirror::GitHub,
+    ];
 
     /// Mirrors polled by Mirror::Auto, in tie-break order.
     pub const AUTO_MIRRORS: [Mirror; 3] = [Mirror::GitLab, Mirror::Codeberg, Mirror::GitHub];

@@ -940,11 +940,15 @@ mod tests {
         );
         assert_eq!(
             r.download_url.as_deref(),
-            Some("https://github.com/sambukuper/nztool_oar/releases/download/v26.12.0/nztool_oar.exe")
+            Some(
+                "https://github.com/sambukuper/nztool_oar/releases/download/v26.12.0/nztool_oar.exe"
+            )
         );
         assert_eq!(
             r.sha256_url.as_deref(),
-            Some("https://github.com/sambukuper/nztool_oar/releases/download/v26.12.0/nztool_oar.exe.sha256")
+            Some(
+                "https://github.com/sambukuper/nztool_oar/releases/download/v26.12.0/nztool_oar.exe.sha256"
+            )
         );
     }
 
